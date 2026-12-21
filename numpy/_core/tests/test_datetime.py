@@ -46,6 +46,14 @@ class TestDateTime:
         with pytest.warns(UserWarning, match=msg):
             np.array([b'2000-01-01T00+01'] * 1000).astype('M8[us]')
 
+    @pytest.mark.parametrize("whitespace", [" ", "\t"])
+    def test_negative_year_with_leading_whitespace(self, whitespace):
+        expected = np.datetime64("-2020-01-01")
+        assert_equal(np.datetime64(f"{whitespace}-2020-01-01"), expected)
+
+        actual = np.array([f"{whitespace}-2020-01-01"]).astype("M8[D]")
+        assert_array_equal(actual, np.array(["-2020-01-01"], dtype="M8[D]"))
+
     def test_datetime(self):
         msg = "no explicit representation of timezones available for " \
               "np.datetime64"
